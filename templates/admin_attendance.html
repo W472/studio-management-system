@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow border-0 mb-4">
+  <div class="card-header bg-white border-bottom-0 pt-3">
+    <h5><i class="fas fa-calendar-check me-2 text-primary"></i>本月考勤统计（{{ now.year }}-{{ now.month }}）</h5>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>员工</th>
+            <th>总工作日</th>
+            <th>出勤天数</th>
+            <th>出勤率</th>
+            <th>打卡操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for uid, data in stats.items() %}
+          <tr>
+            <td>{{ data.name }}</td>
+            <td>{{ data.total }}</td>
+            <td>{{ data.present }}</td>
+            <td>{% if data.total >0 %}{{ "%.1f"|format(data.present/data.total*100) }}%{% else %}0%{% endif %}</td>
+            <td>
+              <form method="post" action="{{ url_for('admin_staff.check_in') }}" class="d-inline">
+                <input type="hidden" name="user_id" value="{{ uid }}">
+                <button type="submit" name="action" value="in" class="btn btn-sm btn-success"><i
+                    class="fas fa-sign-in-alt"></i> 上班打卡</button>
+                <button type="submit" name="action" value="out" class="btn btn-sm btn-danger"><i
+                    class="fas fa-sign-out-alt"></i> 下班打卡</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="text-center">暂无员工数据</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<p class="text-muted small">注：考勤仅记录打卡时间，不自动计算迟到早退，行政可手动调整状态（后续可扩展）</p>
+{% endblock %}

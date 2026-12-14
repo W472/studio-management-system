@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow border-0">
+  <div
+    class="card-header bg-white border-bottom-0 d-flex flex-wrap justify-content-between align-items-center pt-3 pb-2">
+    <h5 class="mb-0"><i class="fas fa-building me-2 text-primary"></i>客户管理</h5>
+    {% if current_user.role in ['super_admin', 'tech_1'] %}
+    <a href="{{ url_for('customer.add_customer') }}" class="btn btn-sm btn-primary shadow-sm">
+      <i class="fas fa-plus-circle"></i> 新增客户
+    </a>
+    {% endif %}
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>客户名称</th>
+            <th>联系人/电话</th>
+            <th>项目信息</th>
+            {% if current_user.role in ['super_admin', 'tech_1'] %}
+            <th>合同金额</th>
+            <th>付款进度</th>
+            {% endif %}
+            <th>售后记录</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in customers %}
+          <tr>
+            <td>{{ c.id }}</td>
+            <td><strong>{{ c.name }}</strong></td>
+            <td>{{ c.contact }}<br><small class="text-muted">{{ c.phone }}</small></td>
+            <td>{{ c.project_info[:50] }}{% if c.project_info|length > 50 %}...{% endif %}</td>
+            {% if current_user.role in ['super_admin', 'tech_1'] %}
+            <td>¥ {{ "{:,.2f}".format(c.contract_amount) }}</td>
+            <td>
+              <div class="progress" style="height: 6px;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: {{ c.payment_progress }}%;"></div>
+              </div>
+              <small>{{ c.payment_progress }}%</small>
+            </td>
+            {% endif %}
+            <td>{{ c.after_sale_notes[:30] }}{% if c.after_sale_notes|length > 30 %}...{% endif %}</td>
+            <td>
+              <div class="btn-group btn-group-sm" role="group">
+                <a href="{{ url_for('customer.view_customer', customer_id=c.id) }}" class="btn btn-outline-info"
+                  title="查看详情">
+                  <i class="fas fa-eye"></i>
+                </a>
+                {% if (current_user.role in ['super_admin', 'tech_1']) or (current_user.role == 'tech_2' and
+                c.assigned_to == current_user.id) %}
+                <a href="{{ url_for('customer.edit_customer', customer_id=c.id) }}" class="btn btn-outline-primary"
+                  title="编辑">
+                  <i class="fas fa-edit"></i>
+                </a>
+                {% endif %}
+                {% if current_user.role == 'super_admin' %}
+                <form method="post" action="{{ url_for('customer.delete_customer', customer_id=c.id) }}"
+                  style="display:inline-block;" onsubmit="return confirm('确定删除该客户吗？');">
+                  <button class="btn btn-outline-danger" title="删除"><i class="fas fa-trash-alt"></i></button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="{% if current_user.role in ['super_admin', 'tech_1'] %}8{% else %}6{% endif %}"
+              class="text-center py-5">
+              <div class="empty-state">
+                <i class="fas fa-building fa-3x mb-2"></i>
+                <p>暂无客户数据，点击上方按钮添加客户</p>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mb-4 g-3">
+  <div class="col-md-3">
+    <div class="stat-card text-center p-3">
+      <i class="fas fa-building fa-2x text-primary"></i>
+      <div class="number mt-2">{{ total_customers }}</div>
+      <div class="label text-muted">客户总数</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card text-center p-3">
+      <i class="fas fa-project-diagram fa-2x text-info"></i>
+      <div class="number mt-2">{{ total_projects }}</div>
+      <div class="label text-muted">进行中项目</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card text-center p-3">
+      <i class="fas fa-bug fa-2x text-warning"></i>
+      <div class="number mt-2">{{ total_bugs }}</div>
+      <div class="label text-muted">未关闭Bug</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card text-center p-3">
+      <i class="fas fa-chart-line fa-2x text-success"></i>
+      <div class="number mt-2">¥ {{ "{:,.0f}".format(total_revenue) }}</div>
+      <div class="label text-muted">总合同额</div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="card shadow border-0">
+      <div class="card-header bg-white border-bottom-0 pt-3">
+        <h5 class="mb-0"><i class="fas fa-tachometer-alt me-2 text-primary"></i>个人工作台</h5>
+      </div>
+      <div class="card-body">
+        <h4><i class="fas fa-user-tag me-2"></i> {{ role_info.title }}</h4>
+        <p class="text-muted">{{ role_info.desc }}</p>
+        <hr>
+        <h6><i class="fas fa-microchip me-2"></i>技能要求：</h6>
+        <div class="alert alert-light border bg-light">
+          <i class="fas fa-check-circle text-success me-2"></i> {{ role_info.skills }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow border-0">
+      <div class="card-header bg-white border-bottom-0 pt-3">
+        <h5 class="mb-0"><i class="fas fa-bolt me-2 text-warning"></i>快速入口</h5>
+      </div>
+      <div class="list-group list-group-flush">
+        <a href="{{ url_for('user.change_password') }}" class="list-group-item list-group-item-action">
+          <i class="fas fa-key me-2 text-primary"></i> 修改密码
+        </a>
+        {% if current_user.role in ['super_admin', 'tech_1', 'tech_2', 'tech_3'] %}
+        <a href="{{ url_for('customer.list_customers') }}" class="list-group-item list-group-item-action">
+          <i class="fas fa-building me-2 text-info"></i> 客户列表
+        </a>
+        {% endif %}
+        {% if current_user.role in ['super_admin', 'tech_1', 'tech_2'] %}
+        <a href="{{ url_for('project.list_projects') }}" class="list-group-item list-group-item-action">
+          <i class="fas fa-tasks me-2 text-success"></i> 项目管理
+        </a>
+        {% endif %}
+        {% if current_user.role != 'tech_3' %}
+        <a href="{{ url_for('time.list_entries') }}" class="list-group-item list-group-item-action">
+          <i class="fas fa-stopwatch me-2 text-danger"></i> 工时管理
+        </a>
+        {% endif %}
+        {% if current_user.role in ['super_admin', 'tech_1', 'tech_2'] %}
+        <a href="{{ url_for('user.list_users') }}" class="list-group-item list-group-item-action">
+          <i class="fas fa-users me-2 text-secondary"></i> 用户管理
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

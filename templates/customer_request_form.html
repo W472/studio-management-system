@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">申请新增客户</div>
+      <div class="card-body">
+        <form method="post">
+          <div class="row mb-3">
+            <div class="col-md-6"><label>客户名称 *</label><input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="col-md-6"><label>联系人</label><input type="text" name="contact" class="form-control"></div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6"><label>电话</label><input type="text" name="phone" class="form-control"></div>
+            <div class="col-md-6"><label>邮箱</label><input type="email" name="email" class="form-control"></div>
+          </div>
+          <div class="mb-3"><label>项目信息</label><textarea name="project_info" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="mb-3"><label>售后记录</label><textarea name="after_sale_notes" class="form-control"
+              rows="2"></textarea></div>
+          <div class="mb-3"><label>备注</label><textarea name="remarks" class="form-control" rows="2"></textarea></div>
+          <div class="mb-3">
+            <label>建议负责人</label>
+            <select name="assigned_to" class="form-select">
+              <option value="">未指派</option>
+              {% for u in owners %}
+              <option value="{{ u.id }}">{{ u.real_name or u.username }} ({{ u.get_role_display() }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="d-flex justify-content-between">
+            <button type="submit" class="btn btn-primary">提交申请</button>
+            <a href="{{ url_for('customer.list_customers') }}" class="btn btn-secondary">返回</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

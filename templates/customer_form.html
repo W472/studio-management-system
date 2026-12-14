@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow border-0">
+      <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+        <h4 class="mb-0"><i class="fas fa-building text-primary me-2"></i>{% if customer %}编辑客户{% else %}新增客户{% endif %}
+        </h4>
+        <p class="text-muted small mt-2">请填写客户信息，带 * 为必填项</p>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">客户名称 *</label>
+              <input type="text" name="name" class="form-control" value="{{ customer.name if customer else '' }}"
+                required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">联系人</label>
+              <input type="text" name="contact" class="form-control" value="{{ customer.contact if customer else '' }}">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">电话</label>
+              <input type="text" name="phone" class="form-control" value="{{ customer.phone if customer else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">邮箱</label>
+              <input type="email" name="email" class="form-control" value="{{ customer.email if customer else '' }}">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">项目信息</label>
+            <textarea name="project_info" class="form-control"
+              rows="3">{{ customer.project_info if customer else '' }}</textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">售后记录</label>
+            <textarea name="after_sale_notes" class="form-control"
+              rows="2">{{ customer.after_sale_notes if customer else '' }}</textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">备注</label>
+            <textarea name="remarks" class="form-control" rows="2">{{ customer.remarks if customer else '' }}</textarea>
+          </div>
+
+          {% if current_user.role in ['super_admin', 'tech_1'] %}
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">负责人</label>
+              <select name="assigned_to" class="form-select">
+                <option value="">未指派</option>
+                {% for u in users %}
+                <option value="{{ u.id }}" {% if customer and customer.assigned_to==u.id %}selected{% endif %}>{{
+                  u.real_name or u.username }} ({{ u.get_role_display() }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">参与的技术三级人员</label>
+              <select name="participants" multiple class="form-select" size="4">
+                {% for t in tech3_users %}
+                <option value="{{ t.id }}" {% if customer and t in customer.participants %}selected{% endif %}>{{
+                  t.real_name or t.username }}</option>
+                {% endfor %}
+              </select>
+              <small class="text-muted">按住 Ctrl 多选，可参与客户的技术三级人员</small>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if current_user.role == 'super_admin' %}
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">合同金额（元）</label>
+              <input type="number" step="0.01" name="contract_amount" class="form-control"
+                value="{{ customer.contract_amount if customer else 0 }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">付款进度（%）</label>
+              <input type="number" name="payment_progress" class="form-control" min="0" max="100"
+                value="{{ customer.payment_progress if customer else 0 }}">
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="d-flex justify-content-between mt-4">
+            <a href="{{ url_for('customer.list_customers') }}" class="btn btn-outline-secondary px-4">
+              <i class="fas fa-arrow-left"></i> 返回
+            </a>
+            <button type="submit" class="btn btn-primary px-5 shadow-sm">
+              <i class="fas fa-save"></i> 保存
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

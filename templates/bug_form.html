@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="card shadow border-0">
+      <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+        <h4 class="mb-0"><i class="fas fa-bug text-danger me-2"></i>{% if bug %}编辑Bug{% else %}新建Bug{% endif %}</h4>
+        <p class="text-muted small mt-2">项目：<strong>{{ project.name }}</strong></p>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">标题 *</label>
+            <input type="text" name="title" class="form-control" value="{{ bug.title if bug else '' }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">详细描述</label>
+            <textarea name="description" class="form-control" rows="4">{{ bug.description if bug else '' }}</textarea>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">优先级</label>
+              <select name="priority" class="form-select">
+                <option value="low" {% if bug and bug.priority=='low' %}selected{% endif %}>低</option>
+                <option value="medium" {% if not bug or bug.priority=='medium' %}selected{% endif %}>中</option>
+                <option value="high" {% if bug and bug.priority=='high' %}selected{% endif %}>高</option>
+                <option value="critical" {% if bug and bug.priority=='critical' %}selected{% endif %}>紧急</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">状态</label>
+              <select name="status" class="form-select">
+                <option value="open" {% if bug and bug.status=='open' %}selected{% endif %}>打开</option>
+                <option value="in_progress" {% if bug and bug.status=='in_progress' %}selected{% endif %}>处理中</option>
+                <option value="resolved" {% if bug and bug.status=='resolved' %}selected{% endif %}>已解决</option>
+                <option value="closed" {% if bug and bug.status=='closed' %}selected{% endif %}>已关闭</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">指派给（技术三级）</label>
+            <select name="assignee_id" class="form-select">
+              <option value="">未指派</option>
+              {% for u in assignable_users %}
+              <option value="{{ u.id }}" {% if bug and bug.assignee_id==u.id %}selected{% endif %}>{{ u.real_name or
+                u.username }}</option>
+              {% endfor %}
+            </select>
+            {% if not assignable_users %}
+            <small class="text-muted">暂无可指派人员，请先在项目中添加参与的技术三级人员。</small>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">解决备注（处理Bug时填写）</label>
+            <textarea name="resolution_note" class="form-control"
+              rows="2">{{ bug.resolution_note if bug else '' }}</textarea>
+          </div>
+          <div class="d-flex justify-content-between mt-4">
+            <a href="{{ url_for('project.view_project', project_id=project.id) }}"
+              class="btn btn-outline-secondary px-4">
+              <i class="fas fa-arrow-left"></i> 返回项目
+            </a>
+            <button type="submit" class="btn btn-primary px-5 shadow-sm">
+              <i class="fas fa-save"></i> 保存
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

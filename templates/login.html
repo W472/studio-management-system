@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5 col-lg-4">
+    <div class="card shadow border-0">
+      <div class="card-header bg-white border-bottom-0 pt-4 pb-0 text-center">
+        <i class="fas fa-laptop-code fa-3x text-primary"></i>
+        <h4 class="mt-2">工作室管理系统</h4>
+        <p class="text-muted small">请使用您的账号登录</p>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST" id="loginForm" autocomplete="off">
+          <!-- 隐藏的假字段，用于迷惑浏览器 -->
+          <input type="text" style="display:none">
+          <input type="password" style="display:none">
+
+          <div class="mb-3">
+            <label class="form-label"><i class="fas fa-user me-1"></i> 用户名</label>
+            <input type="text" name="username" id="username" class="form-control" placeholder="请输入用户名"
+              autocomplete="off" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label"><i class="fas fa-lock me-1"></i> 密码</label>
+            <input type="password" name="password" id="password" class="form-control" placeholder="请输入密码"
+              autocomplete="new-password" required>
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-sign-in-alt"></i> 登录
+            </button>
+          </div>
+        </form>
+        <div class="mt-4 text-center text-muted small">
+          <i class="fas fa-info-circle"></i> 初始管理员账号：<strong>admin</strong> / <strong>admin123</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  // 强制清空用户名和密码输入框，防止浏览器自动填充
+  window.addEventListener('load', function () {
+    var usernameInput = document.getElementById('username');
+    var passwordInput = document.getElementById('password');
+    if (usernameInput) usernameInput.value = '';
+    if (passwordInput) passwordInput.value = '';
+
+    // 延迟再清空一次，应对某些浏览器延迟填充
+    setTimeout(function () {
+      if (usernameInput) usernameInput.value = '';
+      if (passwordInput) passwordInput.value = '';
+    }, 50);
+
+    // 额外：监听聚焦事件，如果被填充则再次清空（更彻底）
+    if (usernameInput) {
+      usernameInput.addEventListener('focus', function () {
+        if (this.value !== '') this.value = '';
+      });
+    }
+    if (passwordInput) {
+      passwordInput.addEventListener('focus', function () {
+        if (this.value !== '') this.value = '';
+      });
+    }
+  });
+</script>
+{% endblock %}

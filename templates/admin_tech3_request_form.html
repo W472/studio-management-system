@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow border-0">
+      <div class="card-header bg-white border-bottom-0 pt-3">
+        <h5><i class="fas fa-user-plus me-2 text-primary"></i>{% if action == 'add' %}申请新增技术三级{% else %}申请修改技术三级（{{
+          user.username }}）{% endif %}</h5>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% if action == 'add' %}
+          <div class="mb-3">
+            <label>用户名 *</label>
+            <input type="text" name="username" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label>真实姓名</label>
+            <input type="text" name="real_name" class="form-control">
+          </div>
+          <div class="mb-3">
+            <label>初始密码 *</label>
+            <input type="password" name="password" class="form-control" required>
+          </div>
+          {% else %}
+          <div class="mb-3">
+            <label>真实姓名</label>
+            <input type="text" name="real_name" class="form-control" value="{{ user.real_name or '' }}">
+          </div>
+          {% endif %}
+          <div class="mb-3">
+            <label>申请理由 *</label>
+            <textarea name="reason" class="form-control" rows="3" required></textarea>
+          </div>
+          <div class="d-flex justify-content-between">
+            <button type="submit" class="btn btn-primary">提交申请</button>
+            <a href="{{ url_for('admin_staff.tech3_list') }}" class="btn btn-secondary">返回</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

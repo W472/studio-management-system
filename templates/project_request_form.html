@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">申请立项</div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3"><label>项目名称 *</label><input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="mb-3"><label>关联客户 *</label><select name="customer_id" class="form-select" required>
+                            <option value="">--请选择客户--</option>
+                            {% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+                        </select></div>
+                    <div class="mb-3"><label>项目描述</label><textarea name="description" class="form-control"
+                            rows="3"></textarea></div>
+                    <div class="row mb-3">
+                        <div class="col-md-6"><label>计划开始日期</label><input type="date" name="planned_start"
+                                class="form-control"></div>
+                        <div class="col-md-6"><label>计划结束日期</label><input type="date" name="planned_end"
+                                class="form-control"></div>
+                    </div>
+                    <div class="mb-3"><label>项目负责人</label><select name="owner_id" class="form-select">
+                            <option value="">未指派</option>
+                            {% for u in owners %}<option value="{{ u.id }}">{{ u.real_name or u.username }} ({{
+                                u.get_role_display() }})</option>{% endfor %}
+                        </select></div>
+                    <div class="mb-3"><label>参与的技术三级人员</label><select name="participants" multiple class="form-select"
+                            size="4">
+                            {% for t in tech3_users %}<option value="{{ t.id }}">{{ t.real_name or t.username }}
+                            </option>{% endfor %}
+                        </select><small class="text-muted">按住Ctrl多选</small></div>
+                    <div class="d-flex justify-content-between"><button type="submit"
+                            class="btn btn-primary">提交申请</button><a href="{{ url_for('project.list_projects') }}"
+                            class="btn btn-secondary">返回</a></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

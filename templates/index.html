@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero-section text-center py-5">
+  <div class="container">
+    <i class="fas fa-laptop-code fa-4x text-primary mb-3"></i>
+    <h1 class="display-4 fw-bold">计算机工作室内部管理系统</h1>
+    <p class="lead text-muted">权限分级：超级管理员 > 技术一级 > 技术二级 > 技术三级 > 行政</p>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-5 mt-3 shadow-sm">
+      <i class="fas fa-sign-in-alt"></i> 登录系统
+    </a>
+  </div>
+</div>
+
+<div class="row mt-5 justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow border-0">
+      <div class="card-header bg-white border-bottom-0 pt-3">
+        <h5 class="mb-0"><i class="fas fa-shield-alt me-2 text-warning"></i>系统权限说明</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <ul class="list-unstyled">
+              <li class="mb-2"><i class="fas fa-crown text-warning me-2"></i><strong>超级管理员</strong> - 全局统筹、技术兜底、项目终审
+              </li>
+              <li class="mb-2"><i class="fas fa-code text-primary me-2"></i><strong>技术一级</strong> - 技术团队带头人、项目总把控</li>
+              <li class="mb-2"><i class="fas fa-laptop text-info me-2"></i><strong>技术二级</strong> - 核心业务开发、小组任务负责</li>
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <ul class="list-unstyled">
+              <li class="mb-2"><i class="fas fa-graduation-cap text-secondary me-2"></i><strong>技术三级</strong> -
+                基础功能开发、辅助攻坚</li>
+              <li class="mb-2"><i class="fas fa-file-alt text-success me-2"></i><strong>行政</strong> - 纯办公运维、资产考勤管理</li>
+            </ul>
+          </div>
+        </div>
+        <hr>
+        <div class="text-center text-muted small">
+          <i class="fas fa-info-circle"></i> 初始管理员账号：admin / admin123
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow border-0">
+  <div class="card-header bg-white border-bottom-0 pt-3">
+    <h5><i class="fas fa-clipboard-list me-2 text-warning"></i>待审批的申请（请假/报销/领用）</h5>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>类型</th>
+            <th>标题</th>
+            <th>申请人</th>
+            <th>内容</th>
+            <th>金额/日期</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in pending %}
+          <tr>
+            <td>{% if a.request_type == 'leave' %}请假{% elif a.request_type == 'expense' %}报销{% else %}领用{% endif %}</td>
+            <td>{{ a.title }}</td>
+            <td>{{ a.requester.real_name or a.requester.username }}</td>
+            <td>{{ a.content[:50] }}</td>
+            <td>{% if a.request_type == 'expense' %}¥{{ a.amount }}{% elif a.request_type == 'leave' %}{{ a.start_date
+              }}~{{ a.end_date }}{% else %}-{% endif %}</td>
+            <td>
+              <form method="post" action="{{ url_for('admin_staff.review_approval', aid=a.id) }}" class="d-inline">
+                <input type="hidden" name="action" value="approve">
+                <button class="btn btn-sm btn-success"><i class="fas fa-check"></i> 批准</button>
+              </form>
+              <form method="post" action="{{ url_for('admin_staff.review_approval', aid=a.id) }}" class="d-inline">
+                <input type="hidden" name="action" value="reject">
+                <input type="text" name="rejection_reason" placeholder="拒绝理由"
+                  class="form-control form-control-sm d-inline-block w-auto" required>
+                <button class="btn btn-sm btn-danger"><i class="fas fa-times"></i> 拒绝</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="text-center">暂无待审批申请</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

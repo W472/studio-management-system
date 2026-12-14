@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow border-0">
+  <div
+    class="card-header bg-white border-bottom-0 d-flex flex-wrap justify-content-between align-items-center pt-3 pb-2">
+    <h5 class="mb-0"><i class="fas fa-tasks me-2 text-primary"></i>项目管理</h5>
+    {% if current_user.role in ['super_admin', 'tech_1'] %}
+    <a href="{{ url_for('project.add_project') }}" class="btn btn-sm btn-primary shadow-sm">
+      <i class="fas fa-plus-circle"></i> 直接立项
+    </a>
+    {% endif %}
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>项目名称</th>
+            <th>客户</th>
+            <th>负责人</th>
+            <th>状态</th>
+            <th>进度</th>
+            <th style="width: 150px;">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in projects %}
+          <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.name }}</td>
+            <td>{{ p.customer.name }}</td>
+            <td>{{ p.owner.real_name if p.owner else '-' }}</td>
+            <td>
+              {% if p.status == 'pending' %}
+              <span class="badge bg-warning text-dark"><i class="fas fa-hourglass-half"></i> 待审批</span>
+              {% elif p.status == 'in_progress' %}
+              <span class="badge bg-success"><i class="fas fa-play-circle"></i> 进行中</span>
+              {% else %}
+              <span class="badge bg-secondary"><i class="fas fa-check-circle"></i> 已结项</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="progress" style="height: 6px;">
+                <div class="progress-bar bg-info" role="progressbar" style="width: {{ p.progress }}%;"></div>
+              </div>
+              <small>{{ p.progress }}%</small>
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm" role="group">
+                <a href="{{ url_for('project.view_project', project_id=p.id) }}" class="btn btn-outline-info"
+                  title="查看">
+                  <i class="fas fa-eye"></i>
+                </a>
+                {% if current_user.role in ['super_admin', 'tech_1'] or (current_user.role == 'tech_2' and p.owner_id ==
+                current_user.id) %}
+                <a href="{{ url_for('project.edit_project', project_id=p.id) }}" class="btn btn-outline-primary"
+                  title="编辑">
+                  <i class="fas fa-edit"></i>
+                </a>
+                {% endif %}
+                {% if current_user.role == 'super_admin' and p.status == 'pending' %}
+                <form method="post" action="{{ url_for('project.approve_project', project_id=p.id) }}"
+                  style="display:inline-block;">
+                  <button class="btn btn-outline-success" title="批准立项"><i class="fas fa-check"></i></button>
+                </form>
+                {% endif %}
+                {% if current_user.role == 'super_admin' and p.status != 'closed' %}
+                <form method="post" action="{{ url_for('project.close_project', project_id=p.id) }}"
+                  style="display:inline-block;" onsubmit="return confirm('强制结项后不可恢复，确认吗？');">
+                  <button class="btn btn-outline-warning" title="强制结项"><i class="fas fa-ban"></i></button>
+                </form>
+                {% endif %}
+                {% if current_user.role == 'super_admin' %}
+                <form method="post" action="{{ url_for('project.delete_project', project_id=p.id) }}"
+                  style="display:inline-block;" onsubmit="return confirm('删除项目将同时删除关联的Bug和工时，确认吗？');">
+                  <button class="btn btn-outline-danger" title="删除"><i class="fas fa-trash-alt"></i></button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-center py-5">暂无项目，请点击上方按钮创建项目或提交立项申请</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

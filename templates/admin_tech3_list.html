@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow border-0">
+  <div class="card-header bg-white border-bottom-0 d-flex justify-content-between align-items-center pt-3">
+    <h5 class="mb-0"><i class="fas fa-user-graduate me-2 text-primary"></i>技术三级人员管理</h5>
+    <a href="{{ url_for('admin_staff.request_add_tech3') }}" class="btn btn-sm btn-primary">
+      <i class="fas fa-plus"></i> 申请新增技术三级
+    </a>
+  </div>
+  <div class="card-body">
+    <h6>现有技术三级人员</h6>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>用户名</th>
+            <th>真实姓名</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in tech3_users %}
+          <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.real_name or '-' }}</td>
+            <td>{% if u.is_active %}<span class="badge bg-success">启用</span>{% else %}<span
+                class="badge bg-danger">禁用</span>{% endif %}</td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <a href="{{ url_for('admin_staff.request_edit_tech3', user_id=u.id) }}" class="btn btn-outline-warning">
+                  <i class="fas fa-edit"></i> 申请修改
+                </a>
+                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal"
+                  data-bs-target="#deleteModal{{ u.id }}">
+                  <i class="fas fa-trash"></i> 申请删除
+                </button>
+              </div>
+              <!-- 删除申请模态框 -->
+              <div class="modal fade" id="deleteModal{{ u.id }}" tabindex="-1">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <form method="post" action="{{ url_for('admin_staff.request_delete_tech3', user_id=u.id) }}">
+                      <div class="modal-header">
+                        <h5>申请删除用户</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                      </div>
+                      <div class="modal-body">
+                        <label>删除理由</label>
+                        <textarea name="reason" class="form-control" required></textarea>
+                      </div>
+                      <div class="modal-footer"><button class="btn btn-danger">提交申请</button><button type="button"
+                          class="btn btn-secondary" data-bs-dismiss="modal">取消</button></div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" class="text-center">暂无技术三级人员</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <hr>
+    <h6>待审批的管理请求</h6>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th>类型</th>
+            <th>目标用户</th>
+            <th>申请理由</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in pending_requests %}
+          <tr>
+            <td>{{ req.action }}</td>
+            <td>{{ req.target_user.username if req.target_user else '新增用户' }}</td>
+            <td>{{ req.reason }}</td>
+            <td><span class="badge bg-warning">待审批</span></td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" class="text-center">暂无待审批请求</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
